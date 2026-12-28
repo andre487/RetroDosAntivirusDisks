@@ -20,7 +20,7 @@ def run(*args):
 
 def prepare():
     shutil.copyfile(BASE, "boot.img")
-    run("unzip", "-q", ROOT / "dist/FPROTCF.ZIP")
+    run("unzip", "-q", ROOT / "dist/FPROTDOS.ZIP")
     os.rename("F-PROT", "FPROT")
     # Add reports only on the disposable images.
     auto = run("mtype", "-i", "boot.img", "::AUTOEXEC.BAT")
@@ -124,6 +124,7 @@ def boot(disk=False):
 
 def check_menu(mode, scan_keys="s c a n ret"):
     with boot() as (key, wait, command):
+        wait("FreeDOS - Offline antivirus scanner")
         wait("3 - CompactFlash via SystemSoft", "4 - CompactFlash via CFATA", "5 - IDE CD-ROM")
         key(str(mode))
         if mode == 4:
@@ -154,7 +155,7 @@ def check_menu(mode, scan_keys="s c a n ret"):
         wait("Using 8.3 names")
         key("s c a n spc slash shift-slash ret")
         wait("Boot menu 3 - CompactFlash via SystemSoft", "Boot menu 4 - CompactFlash via CFATA",
-             "Boot menu 5 - IDE CD-ROM: SCAN R")
+             "Boot menu 5 - IDE CD-ROM: SCAN R", "Verify the source drive letter")
         key("up spc x")
         wait("A:\\>scan /? x")
         key("esc r e a d m e ret")
@@ -178,7 +179,7 @@ def check(cp, layout, names):
     with boot(disk=True) as (key, wait, _):
         wait("Local C")
         key("ret")
-        wait("Code page   Character set", "For Russian Windows 95/98 choose option 1 (CP866).",
+        wait("Code page   Character set", "For Russian filenames choose option 1 (CP866).",
              "CP866       Cyrillic Russian")
         key("down " * index)
         wait(f"{index + 1}   CP{cp} ")

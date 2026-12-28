@@ -13,7 +13,7 @@ void _start(void)
     unsigned index = 0;
     word key;
     print("     Code page   Character set                     Keyboard\r\n\r\n"
-          "For Russian Windows 95/98 choose option 1 (CP866).$");
+          "For Russian filenames choose option 1 (CP866).$");
     // Return to the selection row even if printing the hint scrolled the screen.
     __asm__ volatile ("mov $3, %%ah; int $0x10; dec %%dh; xor %%dl, %%dl;"
                       "mov $2, %%ah; int $0x10"

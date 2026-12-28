@@ -39,7 +39,7 @@ if "%CONFIG%"=="5" if not "%AVCDOK%"=="1" echo CD-ROM unavailable. Check driver 
 if "%CONFIG%"=="3" echo CARDINFO /V shows slot details. Write protection is not guaranteed.
 if "%CONFIG%"=="1" goto help
 if "%CONFIG%"=="5" goto help
-echo Only if the CF is E, check DIR E:\F-PROT and run SCAN E.
+echo If F-PROT is on E:, check DIR E:\F-PROT and run SCAN E.
 goto help
 :ram
 if not "%RAMOK%"=="1" echo RAM loading failed or cancelled. Reboot to retry.

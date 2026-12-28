@@ -8,10 +8,10 @@ trap 'rm -rf "$work"' EXIT
 img=$work/DUALRU.IMG
 if [[ $base == --check ]]; then
     (cd dist && sha256sum -c BASE.IMG.sha256)
-    (cd dist && sha256sum -c FPROTCF.ZIP.sha256)
-    unzip -q dist/FPROTCF.ZIP -d "$work/cf"
-    test -f "$work/cf/F-PROTFN" && test ! -s "$work/cf/F-PROTFN" || exit 1
-    (cd "$work/cf/F-PROT" && sha256sum -c -) < f-prot.sha256
+    (cd dist && sha256sum -c FPROTDOS.ZIP.sha256)
+    unzip -q dist/FPROTDOS.ZIP -d "$work/archive"
+    test -f "$work/archive/F-PROTFN" && test ! -s "$work/archive/F-PROTFN" || exit 1
+    (cd "$work/archive/F-PROT" && sha256sum -c -) < f-prot.sha256
     test "$(head -1 pages.txt)" = "866 7 EGA3 RU 2 Russian"
     test "$(sed -n 2p pages.txt)" = "437 1 EGA US 0 US English"
     tail -n +3 pages.txt | LC_ALL=C sort -sc -k6

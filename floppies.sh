@@ -3,8 +3,8 @@ set -euo pipefail
 mkdir -p build
 work=$(mktemp -d build/data.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
-(cd dist && sha256sum -c FPROTCF.ZIP.sha256)
-unzip -q dist/FPROTCF.ZIP -d "$work"
+(cd dist && sha256sum -c FPROTDOS.ZIP.sha256)
+unzip -q dist/FPROTDOS.ZIP -d "$work"
 (cd "$work/F-PROT" && sha256sum -c -) < f-prot.sha256
 # File order and dictionary must match RAMLOAD.C.
 cat "$work/F-PROT"/{F-PROT.EXE,ENGLISH.TX0,MACRO.DEF,SIGN.DEF,SIGN2.DEF} > "$work/files"

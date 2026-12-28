@@ -1,6 +1,6 @@
 MENUCOLOR=7,0
 MENUDEFAULT=1
-MENU FreeDOS - Windows 95/98 offline antivirus check
+MENU FreeDOS - Offline antivirus scanner
 MENU
 MENU 1 - Local C:\FPROT
 MENU 2 - Load F-PROT from three floppies into RAM (16 MB recommended)

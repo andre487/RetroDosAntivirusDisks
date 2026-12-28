@@ -21,12 +21,12 @@ dir="/path/to/inputs"
 The build writes `build/BASE.IMG`. It reads QCDROM.SYS from `dist/BASE.IMG`
 by default. Pass the driver directory as the second argument to use a separate copy.
 
-Use `./verify-fprot.sh "$dir/f-prot.zip" --cf` with zip to create
-`build/FPROTCF.ZIP` and its SHA-256 checksum. For CD use
+Use `./verify-fprot.sh "$dir/f-prot.zip" --zip` with zip to create
+`build/FPROTDOS.ZIP` and its SHA-256 checksum. For CD use
 `./verify-fprot.sh "$dir/f-prot.zip" --iso` with genisoimage and isoinfo,
 then burn `build/FPROT.ISO` as an image.
 
-`./floppies.sh` uses xz to compress five files from `dist/FPROTCF.ZIP` into three
+`./floppies.sh` uses xz to compress five files from `dist/FPROTDOS.ZIP` into three
 images in `build/`. Run `./floppies.sh --check` to verify the images in `dist/`.
 The loader uses FreeDOS HimemX, RDISK and the public domain
 [LZMA decoder from 7-Zip](https://github.com/ip7z/7zip/tree/25.01/C).
@@ -51,5 +51,5 @@ copy `build/BASE.IMG` and its checksum to `dist/`, then run `./build.sh --check`
 - Third-party software retains its own licensing terms. ORDER.TXT permits
   private use of F-PROT 3.16f on a personally owned computer. DISTRIB.TXT
   prohibits modifying the package and requires approval for bundling.
-  FPROTCF.ZIP and the DATA images are repackaged. Permission to distribute them
+  FPROTDOS.ZIP and the DATA images are repackaged. Permission to distribute them
   has not been confirmed.
