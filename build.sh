@@ -1,28 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 base=${1:?Usage: ./build.sh --check | path/to/DUALRU.IMG}
-cdrom=${2:-"$(dirname -- "$base")/../../../Fujitsu Monte Carlo/Drivers/DOS/CDROM"}
+cdrom=${2:-}
 mkdir -p build
 work=$(mktemp -d build/tmp.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
 img=$work/DUALRU.IMG
 if [[ $base == --check ]]; then
-    (cd dist && sha256sum -c AVRU.IMG.sha256)
+    (cd dist && sha256sum -c BASE.IMG.sha256)
     (cd dist && sha256sum -c FPROTCF.ZIP.sha256)
     unzip -q dist/FPROTCF.ZIP -d "$work/cf"
     test -f "$work/cf/F-PROTFN" && test ! -s "$work/cf/F-PROTFN" || exit 1
     (cd "$work/cf/F-PROT" && sha256sum -c -) < f-prot.sha256
-    img=dist/AVRU.IMG
+    test "$(head -1 pages.txt)" = "866 7 EGA3 RU 2 Russian"
+    test "$(sed -n 2p pages.txt)" = "437 1 EGA US 0 US English"
+    tail -n +3 pages.txt | LC_ALL=C sort -c -k6 -k1,1n
+    img=dist/BASE.IMG
 else
     cp "$base" "$img"
     echo "8048a2fb0642c30222132c0b8953e268ddf4635df278df8d147dc158f66cb7ea  $img" | sha256sum -c -
+    # The original disk contains obsolete sources for the CRC utilities.
+    mdel -i "$img" ::CHECK.S ::CHECKC.S
 fi
 
 mkdir "$work/files"
 (cd dist && sha256sum -c CFATA.SYS.sha256)
 cp dist/CFATA.SYS dist/CFMIT.TXT "$work/files/"
-if [[ $base == --check ]]; then
-    mcopy -i "$img" ::QCDROM.SYS "$work/files/QCDROM.SYS"
+if [[ -z $cdrom ]]; then
+    mcopy -i dist/BASE.IMG ::QCDROM.SYS "$work/files/QCDROM.SYS"
 else
     cp "$cdrom/QCDROM.SYS" "$work/files/"
 fi
@@ -30,7 +35,6 @@ fi
 for file in src/*; do
     sed 's/\r*$/\r/' "$file" | iconv -f UTF-8 -t CP866 > "$work/files/${file##*/}"
 done
-sed 's/\\FPROT\\/\\F-PROT\\/g' "$work/files/CHECK.S" > "$work/files/CHECKALT.S"
 (cd vendor && sha256sum -c SHA256SUMS)
 unzip -ojq vendor/cpidos.zip CPI/EGA{,3,4,5,9,17}.CPX -d "$work/files"
 unzip -ojq vendor/keyb_lay.zip "BIN/KEY*.SYS" -d "$work/files"
@@ -43,10 +47,12 @@ done
 cp vendor/nlsfunc.zip "$work/files/NLSFUNC.ZIP"
 awk -v rows="$work/files/ROWS.INC" -f pages.awk pages.txt | sed 's/$/\r/' > "$work/files/PAGES.BAT"
 for name in CHECK CHECKC CHECKALT PAGES DRIVES; do
-    as --32 -I "$work/files" "$work/files/$name.S" -o "$work/$name.o"
-    ld -m elf_i386 -Ttext 0x100 -o "$work/$name.elf" "$work/$name.o"
-    objcopy -O binary -j .text "$work/$name.elf" "$work/files/$name.COM"
-    test "$(stat -c %s "$work/files/$name.COM")" -lt 7936
+    source=$name
+    if [[ $name == CHECK* ]]; then source=CHECK; fi
+    gcc -x c -m16 -march=i386 -Os -ffreestanding -ffunction-sections -fno-pie \
+        -fno-stack-protector -fno-asynchronous-unwind-tables -fcf-protection=none \
+        -Wall -Wextra -Werror -D"$name" -I "$work/files" -c "src/$source.C" -o "$work/$name.o"
+    ld -m elf_i386 -T com.ld "$work/$name.o" -o "$work/files/$name.COM"
 done
 
 if [[ $base != --check ]]; then
@@ -59,5 +65,5 @@ test "$(stat -c %s "$img")" = 1474560
 if [[ $base == --check ]]; then exit 0; fi
 cmp -n 512 "$base" "$img"
 mdir -i "$img" :: | tail -3
-mv "$img" build/AVRU.IMG
-(cd build && sha256sum AVRU.IMG | tee AVRU.IMG.sha256)
+mv "$img" build/BASE.IMG
+(cd build && sha256sum BASE.IMG | tee BASE.IMG.sha256)

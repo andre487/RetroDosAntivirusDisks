@@ -11,7 +11,7 @@ BEGIN {
     cp=$1; country=$2; font=$3; kb=$4; lib=$5
     sub(/^([^ ]+ ){5}/, "")
     if (length > 40 || NR > 126 || lib > 4) exit 1
-    printf ".word %d\n.ascii \"\\r%2d  CP%-5s  %-40s       $\"\n", country, NR, cp, $0 > rows
+    printf "{%d, \"\\r%2d  CP%-5s  %-40s       $\"},\n", country, NR, cp, $0 > rows
     setup[NR] = ":p" NR "\nset AVCP=" cp "\nA:\\MODE.COM CON CP PREP=((" cp ") A:\\" font ".CPX)\nCHCP " cp "\nA:\\MODE.COM CON CP SELECT=" cp
     if (kb=="RU") setup[NR] = setup[NR] "\necho Latin input. Alt+Right Shift for Russian, Alt+Left Shift for Latin."
     if (lib) {

@@ -1,4 +1,4 @@
-AVRU.IMG - Offline antivirus check for Windows 95 and 98
+BASE.IMG - Offline antivirus check for Windows 95 and 98
 FreeDOS | F-PROT 3.16f | June 2006 definitions
 
 Choose a boot mode and a code page / keyboard with Up, Down and Enter.
@@ -18,7 +18,6 @@ QUICK START
 2  CompactFlash     SCAN D if CFATA reports drive D
 3  IDE CD-ROM       SCAN R
 4  SystemSoft CF    CARDINFO /V, then check the assigned drive
-5  ATAENAB trial    AVATA.IMG only, Fujitsu Monte Carlo at port F8EC
 
 Run SCAN from the A drive. Type SCAN /? for help. The letter selects
 the source of F-PROT. Omit the colon. F-PROT checks accessible hard
@@ -26,10 +25,9 @@ disks including their boot sectors. No automatic repair or deletion.
 
 PREPARATION
 
-Write AVRU.IMG as a raw image to a spare 1.44 MB floppy. This erases
+Write BASE.IMG as a raw image to a spare 1.44 MB floppy. This erases
 its contents. Use the Write tab in RawWrite for Windows. Protect the
-floppy against writes. The ATAENAB trial in AVATA.IMG requires a
-separate writable floppy. Boot from the floppy before Windows starts.
+floppy against writes. Boot from the floppy before Windows starts.
 
 The scanner and its definitions are on a separate volume. Use a trusted
 copy of the complete F-PROT 3.16f package. For local mode extract

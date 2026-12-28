@@ -1,31 +1,31 @@
 866 7 EGA3 RU 2 Russian
 437 1 EGA US 0 US English
-850 1 EGA GR 1 German
-850 1 EGA FR 1 French
-850 1 EGA SP 1 Spanish
-850 1 EGA IT 1 Italian
-858 1 EGA GR 1 German (Euro)
-858 1 EGA FR 1 French (Euro)
-852 48 EGA PL 1 Polish
-852 42 EGA CZ 1 Czech
-852 42 EGA SK 1 Slovak
-852 36 EGA HU 1 Hungarian
-852 40 EGA RO 2 Romanian
-855 7 EGA3 RU 2 Russian
-855 7 EGA3 BG 2 Bulgarian
-872 7 EGA3 RU 2 Russian (Euro)
-808 7 EGA3 RU 2 Russian (Euro)
-1125 380 EGA4 UR 3 Ukrainian
-848 380 EGA4 UR 3 Ukrainian
-1131 375 EGA4 BL 3 Belarusian
+864 785 EGA17 AR 4 Arabic
 849 375 EGA4 BL 3 Belarusian
+1131 375 EGA4 BL 3 Belarusian
+855 7 EGA3 BG 2 Bulgarian
+863 2 EGA9 CF 1 Canadian French
+852 42 EGA CZ 1 Czech
+865 45 EGA9 DK 1 Danish
+850 1 EGA FR 1 French
+858 1 EGA FR 1 French (Euro)
+850 1 EGA GR 1 German
+858 1 EGA GR 1 German (Euro)
 737 30 EGA5 GK 2 Greek
 869 30 EGA5 GK 2 Greek
-857 90 EGA TR 2 Turkish
-860 351 EGA9 PO 1 Portuguese
-863 2 EGA9 CF 1 Canadian French
-865 45 EGA9 DK 1 Danish
-865 45 EGA9 NO 1 Norwegian
 862 972 EGA17 IL 3 Hebrew
-864 785 EGA17 AR 4 Arabic
+852 36 EGA HU 1 Hungarian
+850 1 EGA IT 1 Italian
+865 45 EGA9 NO 1 Norwegian
+852 48 EGA PL 1 Polish
+860 351 EGA9 PO 1 Portuguese
+852 40 EGA RO 2 Romanian
+855 7 EGA3 RU 2 Russian
+808 7 EGA3 RU 2 Russian (Euro)
+872 7 EGA3 RU 2 Russian (Euro)
+852 42 EGA SK 1 Slovak
+850 1 EGA SP 1 Spanish
+857 90 EGA TR 2 Turkish
+848 380 EGA4 UR 3 Ukrainian
+1125 380 EGA4 UR 3 Ukrainian
 30033 359 EGA17 UR 3 Ukrainian (Crimean Tatar)

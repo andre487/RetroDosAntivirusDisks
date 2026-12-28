@@ -29,7 +29,6 @@ if "%CONFIG%"=="2" echo Use only the drive reported by CFATA. If skipped, reboot
 if "%CONFIG%"=="3" if "%AVCDOK%"=="1" echo Check DIR R:\FPROT before SCAN R.
 if "%CONFIG%"=="3" if not "%AVCDOK%"=="1" echo CD-ROM unavailable. Check driver messages.
 if "%CONFIG%"=="4" echo CARDINFO /V shows socket status.
-if "%CONFIG%"=="5" echo ATAENAB trial. Check the reported drive letter.
 if "%CONFIG%"=="1" goto help
 if "%CONFIG%"=="3" goto help
 echo Check the CF label and files first. Example: DIR E:\ then SCAN E.

@@ -9,8 +9,9 @@ jobs:
   disk:
     name: Verify DOS disk
     runs-on: ubuntu-24.04
+    container: gcc:16
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y mtools
-      - run: bash -n build-ata.sh && bash -n verify-fprot.sh
+      - run: apt-get update && apt-get install -y mtools unzip
+      - run: bash -n verify-fprot.sh
       - run: ./build.sh --check

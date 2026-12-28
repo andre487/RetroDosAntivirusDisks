@@ -1,78 +1,84 @@
 # RetroDosAntivirusDisks
 
-Загрузочная дискета FreeDOS для проверки FAT16 и FAT32 без запуска Windows 95/98.
-F-PROT 3.16f проверяет доступные жёсткие диски и выводит отчёт без лечения и удаления.
+[Русский](README.ru.md)
 
-## Запуск
+A FreeDOS boot floppy for scanning FAT16 and FAT32 disks while Windows 95/98
+is offline. F-PROT 3.16f scans accessible hard disks and reports findings
+without automatic repair or deletion.
 
-1. [Запишите образ AVRU.IMG](dist/AVRU.IMG) на ненужную дискету 1,44 МБ и защитите её от записи.
-2. Для CF распакуйте [FPROTCF.ZIP](dist/FPROTCF.ZIP) прямо в корень карты.
-   В корне должны быть папка `F-PROT` и пустой файл `F-PROTFN` без расширения.
-   На уже подготовленной карте достаточно создать этот файл рядом с папкой
-   `F-PROT`. Если после `CRC32 OK` DOS сообщает о защите карты
-   от записи, выберите **F (Fail)**. Вставляйте CF при выключенном ноутбуке.
-   Для локального запуска скопируйте содержимое папки `F-PROT` из того же архива
-   в `C:\FPROT`. Проверьте путь `C:\FPROT\F-PROT.EXE`.
-3. Выберите режим загрузки, затем кодовую страницу и раскладку стрелками и Enter.
-   Таймера нет. Интерфейс на английском. По умолчанию **CP866**, ввод латиницей.
-   **Alt + правый Shift** включает русский, **Alt + левый Shift** возвращает латиницу.
-   Для другого диска выберите кодировку его коротких имён DOS (8.3). Выбор меняет
-   отображение и ввод, имена на диске сохраняются. Проверьте букву диска командой `DIR`.
+## Quick start
 
-`DRIVES` показывает назначенные буквы, включая виртуальный B: на системах с одним дисководом.
-`DIR` показывает длинные имена FAT и Joliet. Для режима 8.3 нажмите Esc вместо Enter
-при выборе кодовой страницы. Для CP808, 848, 849, 872, 1125, 1131 и 30033 режим 8.3
-включается автоматически. Поддержка длинных имён в самом F-PROT не проверена.
+1. Write [BASE.IMG](dist/BASE.IMG) as a raw image to a spare 1.44 MB floppy.
+   This overwrites the floppy. Write-protect it before booting.
+2. Extract [FPROTCF.ZIP](dist/FPROTCF.ZIP) to the root of the CompactFlash
+   card. Keep the `F-PROT` directory and the empty `F-PROTFN` file together.
+   If the directory is already there, create the empty file without an extension.
+   If DOS reports a write protection error after `CRC32 OK`, press **F (Fail)**.
+   Insert the card with the computer powered off. For local use, copy the contents
+   of `F-PROT` to `C:\FPROT` and check for `C:\FPROT\F-PROT.EXE`.
+3. Use Up/Down and Enter to choose a boot mode, then a code page and keyboard.
+   Both menus wait for input. The interface is in English. The default is
+   **CP866 with Latin input**. Use **Alt + right Shift** for Russian and
+   **Alt + left Shift** for Latin. Match the code page to the disk's short
+   DOS names. The choice affects display and input and leaves stored names intact.
 
-| Источник F-PROT | Пункт меню | Команда |
+Run `DRIVES` to list assigned letters. B: can be an alias on single-floppy
+systems. Check the volume with `DIR` before scanning. It shows long names
+on FAT and Joliet CDs. Press Esc instead of Enter at code page selection
+to use 8.3 names. CP808, 848, 849, 872, 1125, 1131 and 30033 use 8.3
+automatically. Long filename support in F-PROT itself is unverified.
+
+| F-PROT source | Boot option | Command |
 | --- | --- | --- |
-| Внутренний диск | 1 | `SCAN C` или `SCAN` |
-| CompactFlash через 16-битный PCMCIA | 2 | `SCAN D`, если карта получила D |
+| Internal disk | 1 | `SCAN C` or `SCAN` |
+| CompactFlash via 16-bit PCMCIA | 2 | `SCAN D` if assigned D |
 | IDE CD-ROM | 3 | `SCAN R` |
-| Fujitsu Monte Carlo с PD6729 | 5 в AVATA.IMG | `SCAN E`, если карта получила E |
+| CompactFlash via SystemSoft | 4 | `SCAN E` if assigned E |
 
-Пункт 2 загружает [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/07047fd) только для чтения.
-При ошибке нажмите M и введите в шестнадцатеричном виде порт ExCA, слот, порт ATA
-и сегмент свободной памяти. Enter пропускает драйвер, Esc отменяет ввод.
-Для прежнего режима SystemSoft на Compaq выберите пункт 4.
+Option 2 loads [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/345204c)
+for read-only access. If detection fails, press M to enter the ExCA port,
+socket, ATA port and free memory segment in hexadecimal. Enter skips the
+driver and Esc cancels manual input. CFATA was tested with CompactFlash
+on a Fujitsu Monte Carlo.
 
-Буква без слеша и двоеточия задаёт источник программы и баз. Справка доступна по командам `SCAN /?` и `README`.
+The letter selects the source of the scanner and definitions. Omit the slash
+and colon. Type `SCAN /?` or `README` for help.
 
-## Сборка в Linux
+## Linux build
 
-Команда `./build.sh --check` пересобирает COM и сверяет файлы с образом без доступа к NAS.
+Run `./build.sh --check` to rebuild the COM utilities and compare the files
+with the image without the original floppy. For byte comparison use GCC 16
+with `-m16` support. You also need Bash, GNU binutils with i386 support,
+mtools, awk, iconv, coreutils and unzip.
 
-
-Нужны Bash, GNU binutils с i386, mtools, awk, iconv, coreutils и unzip.
-Пакеты [FreeDOS 1.4](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/base/) для шрифтов, раскладок, NLSFUNC, DOSLFN и SHSUCDX лежат в `vendor/`.
-Список сочетаний в `pages.txt` задаёт страницу, код страны DOS, шрифт, раскладку, номер библиотеки KEYB и название.
+The [FreeDOS 1.4 packages](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/)
+in `vendor/` provide fonts, keyboards, NLSFUNC, DOSLFN and SHSUCDX.
+Each row in `pages.txt` lists the code page, DOS country, font, layout,
+KEYB library number and display name.
 
 ```bash
-dir="$HOME/NAS/smb/vault487.local/distr/Retro/Soft/DOS/DOS Antivirus"
+dir="/path/to/inputs"
 (cd dist && sha256sum -c *.sha256)
 ./verify-fprot.sh "$dir/f-prot.zip"
 ./build.sh "$dir/DUALRU.IMG"
 ```
 
-Команда `./verify-fprot.sh "$dir/f-prot.zip" --cf` создаёт `build/FPROTCF.ZIP` и SHA-256. Нужен `zip`.
+The build writes `build/BASE.IMG`. It reads QCDROM.SYS from `dist/BASE.IMG`
+by default. Pass the driver directory as the second argument to use a separate copy.
 
-В примере исходники берутся с NAS. При другой структуре каталогов передайте
-вторым аргументом `build.sh` путь к каталогу с QCDROM.SYS.
-Результат — `build/AVRU.IMG`. Для CD выполните `./verify-fprot.sh "$dir/f-prot.zip" --iso`
-с genisoimage и isoinfo и запишите `build/FPROT.ISO` как образ.
+Use `./verify-fprot.sh "$dir/f-prot.zip" --cf` with zip to create
+`build/FPROTCF.ZIP` and its SHA-256 checksum. For CD use
+`./verify-fprot.sh "$dir/f-prot.zip" --iso` with genisoimage and isoinfo,
+then burn `build/FPROT.ISO` as an image.
 
-Для Fujitsu скачайте [Trial ATAENAB](https://www.tssc.de/site/download/prods/ataenab.zip).
-Команда `./build-ata.sh /path/to/ataenab.zip` добавит пункт 5 в копию
-`dist/AVRU.IMG` и сохранит её в `build/AVATA.IMG`.
+## Limitations
 
-## Ограничения
-
-- Базы за июнь 2006 года. Чистый отчёт не гарантирует отсутствие заражения.
-  CRC32 проверяет целостность пяти файлов. Используйте доверенный источник.
-- CFATA экспериментальный. Автопоиск ресурсов не исключает конфликтов.
-  Для первого теста используйте запасную карту без других карт в слотах.
-- На Monte Carlo стандартный CardWizard зависает. Пункт 5 использует порт
-  `0xF8EC` конкретного ноутбука. Пробная версия ATAENAB действует 14 дней
-  и требует отдельной дискеты без защиты от записи. При запросе серийного номера
-  нажмите Enter для пробного запуска.
-- Лицензия проекта не распространяется на сторонние программы. F-PROT 3.16f разрешён для личного использования на собственном компьютере (ORDER.TXT). В DISTRIB.TXT авторы запрещают изменение пакета и требуют согласования для включения в комплект. FPROTCF.ZIP перепакован для CF, разрешение на распространение этой сборки не подтверждено.
+- The definitions date from June 2006. A clean report cannot rule out infection.
+  CRC32 checks five files for changes. Use a trusted source.
+- CFATA is experimental. Automatic detection can cause resource conflicts.
+  Start with a spare card and leave the other slots empty.
+- Third-party software retains its own licensing terms. ORDER.TXT permits
+  private use of F-PROT 3.16f on a personally owned computer. DISTRIB.TXT
+  prohibits modifying the package and requires approval for bundling.
+  FPROTCF.ZIP was repackaged for CF. Permission to distribute this build
+  has not been confirmed.
