@@ -67,7 +67,8 @@ mtools, awk, iconv, coreutils and unzip.
 The [FreeDOS 1.4 packages](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/)
 in `vendor/` provide fonts, keyboards, NLSFUNC, DOSLFN and SHSUCDX.
 Each row in `pages.txt` lists the code page, DOS country, font, layout,
-KEYB library number and display name.
+KEYB library number and keyboard name. Character set names come from
+`DOC/CPIDOS/CODEPAGE.TXT` in the FreeDOS CPIDOS package.
 
 ```bash
 dir="/path/to/inputs"

@@ -58,7 +58,8 @@ F-PROT 3.16f проверяет доступные жёсткие диски и 
 
 Для побайтовой сверки используйте GCC 16 с поддержкой `-m16`. Нужны Bash, GNU binutils с i386, mtools, awk, iconv, coreutils и unzip.
 Пакеты [FreeDOS 1.4](https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/base/) для шрифтов, раскладок, NLSFUNC, DOSLFN и SHSUCDX лежат в `vendor/`.
-Список сочетаний в `pages.txt` задаёт страницу, код страны DOS, шрифт, раскладку, номер библиотеки KEYB и название.
+Список сочетаний в `pages.txt` задаёт страницу, код страны DOS, шрифт, раскладку, номер библиотеки KEYB и название раскладки.
+Названия наборов символов берутся из `DOC/CPIDOS/CODEPAGE.TXT` пакета FreeDOS CPIDOS.
 
 ```bash
 dir="/path/to/inputs"

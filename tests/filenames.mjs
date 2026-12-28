@@ -62,12 +62,15 @@ async function check(cp, layout, names) {
     try {
         await wait("Local C");
         key(28);
-        await wait("CP866");
+        await wait("Code page   Character set");
+        await wait("For Russian Windows 95/98 choose option 1 (CP866).");
+        await wait("CP866       Cyrillic Russian");
         for (let i = 0; i < index; i++) {
             key(80);
             await sleep(35);
         }
-        await wait("CP" + cp + " ");
+        await wait(`${index + 1}   CP${cp} `);
+        if (cp === 855) await wait("Cyrillic South Slavic");
         key(28);
         await wait("TEST-END");
         fs.writeFileSync(tmp + "/disk.img", disk);
