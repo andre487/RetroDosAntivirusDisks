@@ -19,7 +19,7 @@ echo CRC32 OK. Report only. No automatic repair.
 C:\FPROT\F-PROT.EXE /HARD /OLD
 goto done
 :ram
-if not "%1"=="" goto usage
+if not "%1"=="" if not "%1"=="X" if not "%1"=="x" goto usage
 if not "%RAMOK%"=="1" goto wrong
 set CARDVOL=X
 goto standard
@@ -102,7 +102,7 @@ goto done
 :usage
 echo SCAN [LETTER]     SCAN /? shows this help.
 echo Boot menu 1 - Local: SCAN or SCAN C
-echo Boot menu 2 - RAM disk: SCAN
+echo Boot menu 2 - RAM disk: SCAN or SCAN X
 echo Boot menu 3 - CompactFlash via SystemSoft: SCAN D to SCAN Z
 echo Boot menu 4 - CompactFlash via CFATA: SCAN D to SCAN Z
 echo Boot menu 5 - IDE CD-ROM: SCAN R

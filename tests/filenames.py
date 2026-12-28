@@ -122,7 +122,7 @@ def boot(disk=False):
             command("quit")
 
 
-def check_menu(mode):
+def check_menu(mode, scan_keys="s c a n ret"):
     with boot() as (key, wait, command):
         wait("3 - CompactFlash via SystemSoft", "4 - CompactFlash via CFATA", "5 - IDE CD-ROM")
         key(str(mode))
@@ -140,9 +140,11 @@ def check_menu(mode):
                 command("blockdev-change-medium", device="fda", format="raw",
                         filename=str(BASE.with_name(name + ".IMG")))
                 key("ret")
-            screen = wait("Type SCAN to start.", "A:\\>")
+            screen = wait("Type SCAN or SCAN X to start.", "A:\\>")
             assert "Checking F-PROT" not in screen
-            key("s c a n ret")
+            key("s c a n spc d ret")
+            wait("Boot menu 2 - RAM disk: SCAN or SCAN X")
+            key(scan_keys)
             wait("Checking F-PROT 3.16f and definitions on X:", "CRC32 OK")
             return
         tip = {3: "CARDINFO /V", 4: "UR on CP30033 types Crimean Tatar", 5: "DIR R:\\FPROT"}
@@ -217,6 +219,7 @@ if __name__ == "__main__":
         os.chdir(tmp)
         for mode in (2, 3, 4, 5):
             check_menu(mode)
+        check_menu(2, "s c a n spc x ret")
         prepare()
         check(866, "RU", ["ЗВУКИ.WAV", "ЁЖИК.EXE", "Длинное русское имя.wav", "ЯРЛЫК.LNK"])
         check(855, "RU", ["ЗВУКИ.WAV", "Русский текст.txt"])
