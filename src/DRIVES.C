@@ -33,7 +33,7 @@ static unsigned capacity(int drive)
     return ((unsigned long long)ax * cx * dx) >> 10;
 }
 
-static void label(int drive)
+static int label(int drive)
 {
     static unsigned char dta[43];
     static char pattern[] = "A:\\*.*";
@@ -41,20 +41,42 @@ static void label(int drive)
     dos(0x1a00, 0, 0, ADDR(dta));
     char field[] = "             ";
     int n = 0;
-    if (dos(0x4e00, 0, 8, ADDR(pattern)) >= 0 && dta[21] == 8) {
+    // Windows can also set the archive bit on a volume label.
+    if (dos(0x4e00, 0, 8, ADDR(pattern)) >= 0 && (dta[21] & ~0x20) == 8) {
         // FindFirst formats a volume label as 8.3 and trims padding before the dot.
         for (int i = 0; i < 12 && dta[30+i]; i++) {
             if (dta[30+i] == '.') n = 8;
             else if (n < 11) field[n++] = dta[30+i];
         }
     }
+    int fallback = !n;
+    if (fallback) {
+        // DOS media ID includes the 11-byte label from the volume boot record.
+        static struct {
+            word level;
+            unsigned char serial[4];
+            char label[11], type[8];
+        } id;
+        id.level = 0;
+        if (dos(0x6900, drive, 0, ADDR(&id)) >= 0) {
+            const char empty[] = "NO NAME    ";
+            int i = 0;
+            while (i < 11 && id.label[i] == empty[i]) i++;
+            if (i < 11)
+                for (; n < 11 && id.label[n]; n++) field[n] = id.label[n];
+        }
+    }
+    while (n && field[n-1] == ' ') n--;
     if (!n) field[0] = '-';
+    else if (fallback) field[n] = '*';
     dos(0x4000, 1, sizeof field - 1, ADDR(field));
+    return fallback && n;
 }
 
 void _start(void)
 {
     dos(0x2524, 0, 0, ADDR(fail));
+    int hasFallback = 0;
     print("Drive  Label           Capacity\r\n$");
     for (int drive = 1; drive <= 26; drive++) {
         if (dos(0x4409, drive, 0, 0) < 0) continue;
@@ -73,7 +95,7 @@ void _start(void)
             print("Not ready\r\n$");
             continue;
         }
-        label(drive);
+        hasFallback |= label(drive);
         int mib = size >= 10240;
         if (mib) size >>= 10;
         char digits[] = "          $";
@@ -85,5 +107,6 @@ void _start(void)
         print(digits);
         print(mib ? " MiB\r\n$" : " KiB\r\n$");
     }
+    if (hasFallback) print("* Boot sector label only. It may be outdated.\r\n$");
     finish(0);
 }

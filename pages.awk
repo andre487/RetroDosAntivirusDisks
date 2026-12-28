@@ -24,9 +24,13 @@ NR == FNR {
     shortname = index(lfn, " " cp " ") ? "" : "[8.3]"
     printf "{%d, \"\\r%2d   CP%-5s     %-32s  %-15s  %-5s$\"},\n", country, FNR, cp, charset[cp], $0, shortname > rows
     setup[FNR] = ":p" FNR "\nset AVCP=" cp "\nA:\\MODE.COM CON CP PREP=((" cp ") A:\\" font ".CPX)\nCHCP " cp "\nA:\\MODE.COM CON CP SELECT=" cp
-    if (kb=="RU") setup[FNR] = setup[FNR] "\necho Latin input. Alt+Right Shift for Russian, Alt+Left Shift for Latin."
+
     if (lib) {
         setup[FNR] = setup[FNR] "\nA:\\KEYB.EXE " kb "," cp ",A:\\" file[lib] ".SYS" (kb=="AR" ? " /ID:470" : "") "\nif errorlevel 1 goto failed"
+        if (cp == 30033)
+            setup[FNR] = setup[FNR] "\necho UR on CP30033 types Crimean Tatar. Use Shift+I for ASCII I."
+        else if (kb ~ /^(AR|BL|BG|GK|IL|RU|UR)$/)
+            setup[FNR] = setup[FNR] "\necho Alt+Right Shift for " $0 ", Alt+Left Shift for Latin."
     }
 }
 END {

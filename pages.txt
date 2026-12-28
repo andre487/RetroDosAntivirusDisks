@@ -28,4 +28,4 @@
 857 90 EGA TR 2 Turkish
 848 380 EGA4 UR 3 Ukrainian
 1125 380 EGA4 UR 3 Ukrainian
-30033 359 EGA17 UR 3 Ukrainian
+30033 359 EGA17 UR 3 Ukrainian (UR)

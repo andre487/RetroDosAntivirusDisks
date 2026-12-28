@@ -12,8 +12,8 @@ A:\RDISK.COM /S8 /:X
 A:\RAMLOAD.COM
 if not errorlevel 1 set RAMOK=1
 :devices
-if "%CONFIG%"=="5" set PATH=A:\;A:\CARDWIZ
-if not "%CONFIG%"=="4" goto lfn
+if "%CONFIG%"=="3" set PATH=A:\;A:\CARDWIZ
+if not "%CONFIG%"=="5" goto lfn
 set AVCDOK=
 A:\SHSUCDX.COM /D:AVCD,R
 A:\SHSUCDX.COM /L:1
@@ -34,13 +34,13 @@ echo DRIVES lists drive letters, volume labels and sizes.
 echo FreeDOS - F-PROT 3.16f (June 2006) - report only
 if "%CONFIG%"=="2" goto ram
 if "%CONFIG%"=="1" echo Local mode. Use SCAN C or SCAN.
-if "%CONFIG%"=="3" echo Use only the drive reported by CFATA. If skipped, reboot.
-if "%CONFIG%"=="4" if "%AVCDOK%"=="1" echo Check DIR R:\FPROT before SCAN R.
-if "%CONFIG%"=="4" if not "%AVCDOK%"=="1" echo CD-ROM unavailable. Check driver messages.
-if "%CONFIG%"=="5" echo CARDINFO /V shows socket status.
+if "%CONFIG%"=="4" echo CFATA skipped? Reboot. Otherwise use its reported letter.
+if "%CONFIG%"=="5" if "%AVCDOK%"=="1" echo Check DIR R:\FPROT before SCAN R.
+if "%CONFIG%"=="5" if not "%AVCDOK%"=="1" echo CD-ROM unavailable. Check driver messages.
+if "%CONFIG%"=="3" echo CARDINFO /V shows slot details. Write protection is not guaranteed.
 if "%CONFIG%"=="1" goto help
-if "%CONFIG%"=="4" goto help
-echo Check the CF label and files first. Example: DIR E:\ then SCAN E.
+if "%CONFIG%"=="5" goto help
+echo Only if the CF is E, check DIR E:\F-PROT and run SCAN E.
 goto help
 :ram
 if not "%RAMOK%"=="1" echo RAM loading failed or cancelled. Reboot to retry.

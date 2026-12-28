@@ -5,8 +5,8 @@ if "%1"=="/?" goto usage
 if not "%2"=="" goto usage
 if "%CONFIG%"=="2" goto ram
 if "%CONFIG%"=="3" goto cf
-if "%CONFIG%"=="5" goto cf
-if "%CONFIG%"=="4" goto cdrom
+if "%CONFIG%"=="4" goto cf
+if "%CONFIG%"=="5" goto cdrom
 if "%1"=="" goto local
 if "%1"=="C" goto local
 if "%1"=="c" goto local
@@ -28,7 +28,7 @@ if "%1"=="R" goto cf
 if "%1"=="r" goto cf
 goto usage
 :cf
-if "%CONFIG%"=="4" if not "%AVCDOK%"=="1" goto wrong
+if "%CONFIG%"=="5" if not "%AVCDOK%"=="1" goto wrong
 set CARDVOL=
 if "%1"=="D" set CARDVOL=D
 if "%1"=="E" set CARDVOL=E
@@ -83,7 +83,7 @@ if not exist %CARDVOL%:\F-PROT\F-PROT.EXE goto wrong
 A:\CHECKALT.COM
 if errorlevel 1 goto wrong
 A:
-echo CRC32 OK. Scan only. No automatic repair.
+echo CRC32 OK. Report only. No automatic repair.
 %CARDVOL%:\F-PROT\F-PROT.EXE /HARD /OLD
 goto done
 :standard
@@ -93,7 +93,7 @@ echo Checking F-PROT 3.16f and definitions on %CARDVOL%: ...
 A:\CHECK.COM
 if errorlevel 1 goto wrong
 A:
-echo CRC32 OK. Scan only. No automatic repair.
+echo CRC32 OK. Report only. No automatic repair.
 %CARDVOL%:\FPROT\F-PROT.EXE /HARD /OLD
 goto done
 :wrong
@@ -103,10 +103,12 @@ goto done
 echo SCAN [LETTER]     SCAN /? shows this help.
 echo Boot menu 1 - Local: SCAN or SCAN C
 echo Boot menu 2 - RAM disk: SCAN
-echo Boot menu 3,5 - CompactFlash: SCAN D to SCAN Z (example: SCAN E)
-echo Boot menu 4 - CD-ROM: SCAN R
-echo The letter selects the F-PROT source. All hard disks are scanned.
-echo Report only. No automatic repair.
+echo Boot menu 3 - CompactFlash via SystemSoft: SCAN D to SCAN Z
+echo Boot menu 4 - CompactFlash via CFATA: SCAN D to SCAN Z
+echo Boot menu 5 - IDE CD-ROM: SCAN R
+echo Verify the CF letter with DRIVES and DIR first.
+echo The letter selects the F-PROT source. Omit the colon and slash.
+echo F-PROT scans accessible hard disks. No automatic repair or deletion.
 :done
 A:
 set CARDVOL=
