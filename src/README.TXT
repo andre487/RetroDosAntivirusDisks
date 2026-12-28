@@ -15,9 +15,10 @@ Press Space for the next page. Type README to reopen these notes.
 QUICK START
 
 1  Local disk       SCAN or SCAN C
-2  CompactFlash     SCAN D if CFATA reports drive D
-3  IDE CD-ROM       SCAN R
-4  SystemSoft CF    CARDINFO /V, then check the assigned drive
+2  RAM disk         DATA1, DATA2, DATA3, then BASE. SCAN to repeat.
+3  CompactFlash     SCAN D if CFATA reports drive D
+4  IDE CD-ROM       SCAN R
+5  SystemSoft CF    CARDINFO /V, then check the assigned drive
 
 Run SCAN from the A drive. Type SCAN /? for help. The letter selects
 the source of F-PROT. Omit the colon. F-PROT checks accessible hard
@@ -35,6 +36,13 @@ the F-PROT folder from FPROTCF.ZIP to C:\FPROT. The executable must be C:\FPROT\
 For CD mode burn FPROT.ISO and check DIR R:\FPROT before SCAN R.
 The IDE driver uses PIO. No PCMCIA drivers load in local or CD mode.
 
+FLOPPY SET
+
+Boot BASE, choose 2 and select a keyboard. Use 16 MB RAM or more.
+Leave X: free for an 8 MB RAM disk. Insert DATA1, DATA2 and DATA3 in
+order when prompted, pressing Enter each time. Reinsert BASE even
+after cancellation. CRC32 and scanning start automatically on success.
+
 COMPACTFLASH
 
 Extract FPROTCF.ZIP to the card root on a trusted computer. Keep the
@@ -43,7 +51,7 @@ reports a write-protection error on the card immediately after CRC32 OK,
 press F (Fail) to refuse the write and continue.
 
 Insert the card in a 16-bit PCMCIA adapter with the laptop powered off.
-Mode 2 uses CFATA for read-only access. If detection fails, press M
+Mode 3 uses CFATA for read-only access. If detection fails, press M
 to enter the ExCA port, socket, ATA port and free memory segment in hex.
 Use only known settings. Enter skips the driver. Esc cancels input.
 If skipped, reboot before using the card. Do not swap a mounted card.

@@ -11,7 +11,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: gcc:16
     steps:
-      - uses: actions/checkout@v4
-      - run: apt-get update && apt-get install -y mtools unzip
+      - uses: actions/checkout@v6
+      - run: apt-get update && apt-get install -y mtools unzip xz-utils
       - run: bash -n verify-fprot.sh
       - run: ./build.sh --check
+      - run: ./floppies.sh --check

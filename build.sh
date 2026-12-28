@@ -46,13 +46,22 @@ for cp in 437 737 850 852 855 857 858 860 862 863 864 865 866 869; do
 done
 cp vendor/nlsfunc.zip "$work/files/NLSFUNC.ZIP"
 awk -v rows="$work/files/ROWS.INC" -f pages.awk pages.txt | sed 's/$/\r/' > "$work/files/PAGES.BAT"
-for name in CHECK CHECKC CHECKALT PAGES DRIVES; do
+unzip -p vendor/himemx.zip BIN/HimemX.exe > "$work/files/HIMEMX.EXE"
+unzip -p vendor/rdisk.zip BIN/RDISK.COM > "$work/files/RDISK.COM"
+# Freestanding build: no libc errno values or buffer-copy API used.
+touch "$work/errno.h"
+echo "#define memcpy __builtin_memcpy" > "$work/string.h"
+flags=(-m16 -march=i386 -Os -ffreestanding -ffunction-sections -fno-pie
+       -fno-stack-protector -fno-asynchronous-unwind-tables -fcf-protection=none
+       -Wall -Wextra -Werror -I "$work" -I vendor/lzma -I "$work/files")
+gcc "${flags[@]}" -c vendor/lzma/LzmaDec.c -o "$work/lzma.o"
+for name in CHECK CHECKC CHECKALT PAGES DRIVES RAMLOAD; do
     source=$name
     if [[ $name == CHECK* ]]; then source=CHECK; fi
-    gcc -x c -m16 -march=i386 -Os -ffreestanding -ffunction-sections -fno-pie \
-        -fno-stack-protector -fno-asynchronous-unwind-tables -fcf-protection=none \
-        -Wall -Wextra -Werror -D"$name" -I "$work/files" -c "src/$source.C" -o "$work/$name.o"
-    ld -m elf_i386 -T com.ld "$work/$name.o" -o "$work/files/$name.COM"
+    gcc "${flags[@]}" -x c -D"$name" -c "src/$source.C" -o "$work/$name.o"
+    objects=("$work/$name.o")
+    if [[ $name == RAMLOAD ]]; then objects+=("$work/lzma.o"); fi
+    ld --gc-sections -e _start -m elf_i386 -T com.ld "${objects[@]}" -o "$work/files/$name.COM"
 done
 
 if [[ $base != --check ]]; then

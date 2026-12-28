@@ -3,9 +3,10 @@ A:
 cd \
 if "%1"=="/?" goto usage
 if not "%2"=="" goto usage
-if "%CONFIG%"=="2" goto cf
-if "%CONFIG%"=="4" goto cf
-if "%CONFIG%"=="3" goto cdrom
+if "%CONFIG%"=="2" goto ram
+if "%CONFIG%"=="3" goto cf
+if "%CONFIG%"=="5" goto cf
+if "%CONFIG%"=="4" goto cdrom
 if "%1"=="" goto local
 if "%1"=="C" goto local
 if "%1"=="c" goto local
@@ -17,12 +18,17 @@ if errorlevel 1 goto wrong
 echo CRC32 OK. Report only. No automatic repair.
 C:\FPROT\F-PROT.EXE /HARD /OLD
 goto done
+:ram
+if not "%1"=="" goto usage
+if not "%RAMOK%"=="1" goto wrong
+set CARDVOL=X
+goto standard
 :cdrom
 if "%1"=="R" goto cf
 if "%1"=="r" goto cf
 goto usage
 :cf
-if "%CONFIG%"=="3" if not "%AVCDOK%"=="1" goto wrong
+if "%CONFIG%"=="4" if not "%AVCDOK%"=="1" goto wrong
 set CARDVOL=
 if "%1"=="D" set CARDVOL=D
 if "%1"=="E" set CARDVOL=E
@@ -96,8 +102,9 @@ goto done
 :usage
 echo SCAN [LETTER]     SCAN /? shows this help.
 echo Boot menu 1 - Local: SCAN or SCAN C
-echo Boot menu 2,4 - CompactFlash: SCAN D to SCAN Z (example: SCAN E)
-echo Boot menu 3 - CD-ROM: SCAN R
+echo Boot menu 2 - RAM disk: SCAN
+echo Boot menu 3,5 - CompactFlash: SCAN D to SCAN Z (example: SCAN E)
+echo Boot menu 4 - CD-ROM: SCAN R
 echo The letter selects the F-PROT source. All hard disks are scanned.
 echo Report only. No automatic repair.
 :done

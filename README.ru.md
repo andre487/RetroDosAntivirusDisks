@@ -29,11 +29,18 @@ F-PROT 3.16f проверяет доступные жёсткие диски и 
 | Источник F-PROT | Пункт меню | Команда |
 | --- | --- | --- |
 | Внутренний диск | 1 | `SCAN C` или `SCAN` |
-| CompactFlash через 16-битный PCMCIA | 2 | `SCAN D`, если карта получила D |
-| IDE CD-ROM | 3 | `SCAN R` |
-| CompactFlash через SystemSoft | 4 | `SCAN E`, если карта получила E |
+| Три дискеты с данными | 2 | Автоматически, повторно — `SCAN` |
+| CompactFlash через 16-битный PCMCIA | 3 | `SCAN D`, если карта получила D |
+| IDE CD-ROM | 4 | `SCAN R` |
+| CompactFlash через SystemSoft | 5 | `SCAN E`, если карта получила E |
 
-Пункт 2 загружает [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/345204c) только для чтения.
+Для пункта 2 запишите [DATA1](dist/DATA1.IMG), [DATA2](dist/DATA2.IMG) и
+[DATA3](dist/DATA3.IMG) на отдельные дискеты по 1,44 МБ. Загрузитесь с BASE.
+Рекомендуется от 16 МБ памяти. Оставьте X: свободным для RAM-диска на 8 МБ.
+Вставляйте дискеты по запросу и нажимайте Enter. Верните BASE даже после отмены.
+После проверки файлов сканирование начнётся автоматически.
+
+Пункт 3 загружает [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/345204c) только для чтения.
 При ошибке нажмите M и введите в шестнадцатеричном виде порт ExCA, слот, порт ATA
 и сегмент свободной памяти. Enter пропускает драйвер, Esc отменяет ввод.
 На Fujitsu Monte Carlo проверена работа CFATA с CompactFlash.
@@ -60,6 +67,10 @@ dir="/path/to/inputs"
 По умолчанию сборка берёт QCDROM.SYS из `dist/BASE.IMG`. Чтобы использовать отдельную копию, передайте каталог драйвера вторым аргументом.
 Результат — `build/BASE.IMG`. Для CD выполните `./verify-fprot.sh "$dir/f-prot.zip" --iso`
 с genisoimage и isoinfo и запишите `build/FPROT.ISO` как образ.
+
+`./floppies.sh` с помощью xz сжимает пять файлов из комплекта CF и создаёт три
+образа в `build/`. Команда `./floppies.sh --check` проверяет образы из `dist/`.
+Загрузчик использует HimemX и RDISK из FreeDOS и [декодер LZMA из 7-Zip](https://github.com/ip7z/7zip/tree/25.01/C).
 
 ## Ограничения
 

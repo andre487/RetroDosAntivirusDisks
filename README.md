@@ -31,11 +31,18 @@ automatically. Long filename support in F-PROT itself is unverified.
 | F-PROT source | Boot option | Command |
 | --- | --- | --- |
 | Internal disk | 1 | `SCAN C` or `SCAN` |
-| CompactFlash via 16-bit PCMCIA | 2 | `SCAN D` if assigned D |
-| IDE CD-ROM | 3 | `SCAN R` |
-| CompactFlash via SystemSoft | 4 | `SCAN E` if assigned E |
+| Three data floppies | 2 | Automatic, then `SCAN` to repeat |
+| CompactFlash via 16-bit PCMCIA | 3 | `SCAN D` if assigned D |
+| IDE CD-ROM | 4 | `SCAN R` |
+| CompactFlash via SystemSoft | 5 | `SCAN E` if assigned E |
 
-Option 2 loads [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/345204c)
+For option 2, write [DATA1](dist/DATA1.IMG), [DATA2](dist/DATA2.IMG) and
+[DATA3](dist/DATA3.IMG) to three separate 1.44 MB floppies. Boot BASE with
+16 MB RAM or more and leave X: free for an 8 MB RAM disk. Insert each disk
+when prompted and press Enter. Reinsert BASE even after cancellation.
+The loader verifies the files before launching F-PROT automatically.
+
+Option 3 loads [CFATA.SYS](https://github.com/andre487/DosPcmciaCF/tree/345204c)
 for read-only access. If detection fails, press M to enter the ExCA port,
 socket, ATA port and free memory segment in hexadecimal. Enter skips the
 driver and Esc cancels manual input. CFATA was tested with CompactFlash
@@ -70,6 +77,11 @@ Use `./verify-fprot.sh "$dir/f-prot.zip" --cf` with zip to create
 `build/FPROTCF.ZIP` and its SHA-256 checksum. For CD use
 `./verify-fprot.sh "$dir/f-prot.zip" --iso` with genisoimage and isoinfo,
 then burn `build/FPROT.ISO` as an image.
+
+`./floppies.sh` uses xz to compress five files from the CF package into three
+images in `build/`. Run `./floppies.sh --check` to verify the images in `dist/`.
+The loader uses FreeDOS HimemX, RDISK and the public domain
+[LZMA decoder from 7-Zip](https://github.com/ip7z/7zip/tree/25.01/C).
 
 ## Limitations
 
