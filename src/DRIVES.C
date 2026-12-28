@@ -41,8 +41,8 @@ static int label(int drive)
     dos(0x1a00, 0, 0, ADDR(dta));
     char field[] = "             ";
     int n = 0;
-    // Windows can also set the archive bit on a volume label.
-    if (dos(0x4e00, 0, 8, ADDR(pattern)) >= 0 && (dta[21] & ~0x20) == 8) {
+    // Like FreeCOM VOL, trust DOS's volume-only search even with extra attributes.
+    if (dos(0x4e00, 0, 8, ADDR(pattern)) >= 0) {
         // FindFirst formats a volume label as 8.3 and trims padding before the dot.
         for (int i = 0; i < 12 && dta[30+i]; i++) {
             if (dta[30+i] == '.') n = 8;

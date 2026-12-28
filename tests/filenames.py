@@ -68,11 +68,15 @@ def logical_drive(cp):
         disk.seek(root + 11)
         assert disk.read(1) == b"\x08"
         # Deliberately read a CP866 volume with CP437 selected.
-        name = "ΔΟΚΙΜΗ" if cp == 737 else "РЕЗЕРВ $ДОС"
+        name = {737: "ΔΟΚΙΜΗ", 850: "DATA"}.get(cp, "РЕЗЕРВ $ДОС")
         label = name.ljust(11).encode(f"cp{866 if cp == 437 else cp}")
         assert len(label) == 11
         disk.seek(root)
-        if cp == 855:
+        if cp == 850:
+            disk.write(label + b"\x29")  # Volume, archive and read-only.
+            disk.seek(offset + 71)
+            disk.write(b"NO NAME    ")
+        elif cp == 855:
             disk.write(b"\0")  # Only the boot sector retains the label.
             disk.seek(offset + 71)
             disk.write(label)
@@ -167,7 +171,7 @@ def check(cp, layout, names):
         run("mlabel", "-i", IMAGE, "::RUSSIAN DOS")
     for name in names:
         run("mcopy", "-i", IMAGE, "FPROT/316F.NEW", "::TEST/" + name)
-    if cp in (866, 855, 437, 737):
+    if cp in (866, 855, 437, 737, 850):
         logical_drive(cp)
     with boot(disk=True) as (key, wait, _):
         wait("Local C")
@@ -189,6 +193,8 @@ def check(cp, layout, names):
     assert re.search(r"B: +(Not ready|Floppy alias)", drives), drives
     primary = "RUSSIAN DOS" if cp == 866 else "-"
     assert re.search(f"C: +{primary} +31 MiB", drives), drives
+    if cp == 850:
+        assert re.search(r"D: +DATA +62 MiB", drives), drives
     if cp in (866, 855, 437, 737):
         label = "ΔΟΚΙΜΗ" if cp == 737 else "РЕЗЕРВ $ДОС"
         if cp == 437:
