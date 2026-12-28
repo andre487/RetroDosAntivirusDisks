@@ -36,6 +36,18 @@ the boot menu, command history, `SCAN /?`, disk help and F-PROT reports. It chec
 on primary FAT16 and logical FAT32 volumes, including a root label with
 the archive bit and a fallback boot sector label marked with `*`.
 
+## CFATA updates
+
+The Sync CFATA workflow checks the latest stable [DosPcmciaCF release](https://github.com/andre487/DosPcmciaCF/releases)
+daily at 05:23 UTC and on manual runs from `main`. It verifies the SHA-256
+checksum and prepares a `sync-cfata/vX.Y.Z` branch only when the driver changes.
+The update replaces `dist/CFATA.SYS` and its copy inside `dist/BASE.IMG` and
+refreshes both checksums. Existing update branches are left untouched.
+Open the PR using the compare link in the workflow summary.
+
+To update locally, download both release assets into one directory and run
+`./sync-cfata.sh /path/to/assets`, then `./build.sh --check`.
+
 ## Limitations
 
 - The definitions date from June 2006. A clean report cannot rule out infection.

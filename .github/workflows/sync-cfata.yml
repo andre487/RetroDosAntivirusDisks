@@ -1,0 +1,40 @@
+name: Sync CFATA
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync-cfata
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y mtools
+      - name: Check latest driver release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=andre487/DosPcmciaCF
+          tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          assets=$(mktemp -d)
+          gh release download "$tag" --repo "$repo" --dir "$assets" \
+            --pattern CFATA.SYS --pattern CFATA.SYS.sha256
+          ./sync-cfata.sh "$assets"
+          git diff --quiet -- dist && exit 0
+          branch="sync-cfata/$tag"
+          echo "[Open update PR]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
+          existing=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -n $existing ]]; then
+            echo "Update branch $branch already exists."
+            exit 0
+          fi
+          title="Update CFATA to $tag"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/{CFATA.SYS,BASE.IMG}{,.sha256}
+          git commit -m "$title"
+          git push origin "HEAD:refs/heads/$branch"
