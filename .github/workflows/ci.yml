@@ -1,0 +1,22 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  disk:
+    name: Verify DOS disk
+    runs-on: ubuntu-24.04
+    container: gcc:16
+    steps:
+      - uses: actions/checkout@v6
+      - run: apt-get update && apt-get install -y --no-install-recommends mtools unzip xz-utils python3 qemu-system-x86
+      - run: bash -n verify-fprot.sh
+      - run: ./build.sh --check
+      - run: ./tests/sync-cfata.sh
+      - run: ./floppies.sh --check
+      - run: ./tests/run.sh
+        env:
+          LC_ALL: C.UTF-8
