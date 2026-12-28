@@ -2,7 +2,27 @@
 A:
 cd \
 if "%1"=="/?" goto usage
-if not "%2"=="" goto usage
+if not "%3"=="" goto usage
+if not "%2"=="" goto pair
+if /I "%1"=="/QUICK" goto quickone
+if /I "%1"=="/EXTRA" goto extraone
+set AVOPTS=/DUMB /PACKED
+goto select
+:pair
+if /I "%2"=="/QUICK" goto quick
+if /I "%2"=="/EXTRA" goto extra
+goto usage
+:quickone
+shift
+:quick
+set AVOPTS=/TYPE /ARCHIVE=1
+goto select
+:extraone
+shift
+:extra
+set AVOPTS=/DUMB /PACKED /ARCHIVE=9 /AI /COLLECT
+:select
+if "%AVOPTS%"=="" goto wrong
 if "%CONFIG%"=="2" goto ram
 if "%CONFIG%"=="3" goto source
 if "%CONFIG%"=="4" goto source
@@ -15,9 +35,8 @@ goto usage
 echo Checking C:\FPROT against expected CRC32 values...
 A:\CHECKC.COM
 if errorlevel 1 goto wrong
-echo CRC32 OK. Report only. No automatic repair.
-C:\FPROT\F-PROT.EXE /HARD /OLD
-goto done
+set AVDRIVE=C
+goto verified
 :ram
 if not "%1"=="" if not "%1"=="X" if not "%1"=="x" goto usage
 if not "%RAMOK%"=="1" goto wrong
@@ -84,7 +103,7 @@ A:\CHECKALT.COM
 if errorlevel 1 goto wrong
 A:
 echo CRC32 OK. Report only. No automatic repair.
-%AVDRIVE%:\F-PROT\F-PROT.EXE /HARD /OLD
+%AVDRIVE%:\F-PROT\F-PROT.EXE /HARD /OLD %AVOPTS%
 goto done
 :standard
 A:
@@ -92,23 +111,29 @@ A:
 echo Checking F-PROT 3.16f and definitions on %AVDRIVE%: ...
 A:\CHECK.COM
 if errorlevel 1 goto wrong
+:verified
 A:
 echo CRC32 OK. Report only. No automatic repair.
-%AVDRIVE%:\FPROT\F-PROT.EXE /HARD /OLD
+%AVDRIVE%:\FPROT\F-PROT.EXE /HARD /OLD %AVOPTS%
 goto done
 :wrong
 echo Cannot verify F-PROT on selected drive. Scan NOT started.
 goto done
 :usage
-echo SCAN [LETTER]     SCAN /? shows this help.
+echo SCAN [LETTER] [/QUICK or /EXTRA]     SCAN /? shows this help.
+echo Default: all files and packed executables.
+echo /QUICK: select by file type, one archive level.
+echo /EXTRA: default plus nine archive levels, AI and collection scanning.
+echo Examples: SCAN C /QUICK, SCAN X /EXTRA, SCAN E /EXTRA
 echo Boot menu 1 - Local: SCAN or SCAN C
 echo Boot menu 2 - RAM disk: SCAN or SCAN X
 echo Boot menu 3 - CompactFlash via SystemSoft: SCAN D to SCAN Z
 echo Boot menu 4 - CompactFlash via CFATA: SCAN D to SCAN Z
 echo Boot menu 5 - IDE CD-ROM: SCAN R
 echo Verify the source drive letter with DRIVES and DIR first.
-echo The letter selects the F-PROT source. Omit the colon and slash.
+echo Use a bare letter for the F-PROT source, e.g. E instead of E: or /E.
 echo F-PROT scans accessible hard disks. No automatic repair or deletion.
 :done
 A:
 set AVDRIVE=
+set AVOPTS=

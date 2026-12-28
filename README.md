@@ -25,6 +25,11 @@ A clean report cannot rule out infection.
 | 4. CompactFlash via [CFATA](https://github.com/andre487/DosPcmciaCF) | Same card, read-only access. Use the letter reported by CFATA. | `SCAN E` if assigned E |
 | 5. IDE CD-ROM | [Build](BUILD.md) and burn `FPROT.ISO` and check `DIR R:\FPROT` | `SCAN R` |
 
+By default, SCAN checks all files, including packed executables. Append
+`/QUICK` to select files by type and scan one archive level, or `/EXTRA`
+for nine levels, neural detection and collection scanning. Use
+`SCAN C /QUICK` or `SCAN X /EXTRA`. Modes 1 and 2 also accept `SCAN /EXTRA`.
+
 For CompactFlash, extract [FPROTDOS.ZIP](dist/FPROTDOS.ZIP) to the card root.
 Keep the empty `F-PROTFN` file next to the `F-PROT` directory. Insert the
 card in a 16-bit PCMCIA adapter before power-on.

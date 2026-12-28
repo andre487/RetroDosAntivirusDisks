@@ -8,6 +8,7 @@ import struct
 import subprocess
 import tempfile
 import time
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 IMAGE = "disk.img@@32256"
@@ -25,20 +26,27 @@ def prepare():
     # Add reports only on the disposable images.
     auto = run("mtype", "-i", "boot.img", "::AUTOEXEC.BAT")
     assert b"doskey" not in auto.lower()
-    pathlib.Path("AUTOEXEC.BAT").write_bytes(auto + (
+    pathlib.Path("START.BAT").write_bytes(auto + (
         "chcp > C:\\PAGE.TXT\r\ndrives > C:\\DRIVES.TXT\r\ndir C:\\TEST > C:\\DIR.TXT\r\n"
-        "call SCAN C\r\necho TEST-END\r\n"
+        "call SCAN {args}\r\necho TEST-END\r\n"
     ).encode())
     scan = run("mtype", "-i", "boot.img", "::SCAN.BAT")
     pathlib.Path("SCAN.BAT").write_bytes(scan.replace(
         b"/HARD /OLD", b"/HARD /OLD /LIST /REPORT=C:\\LOG.TXT"))
-    run("mcopy", "-oi", "boot.img", "AUTOEXEC.BAT", "SCAN.BAT", "::")
+    run("mcopy", "-oi", "boot.img", "SCAN.BAT", "::")
     with open("disk.img", "wb") as disk:
         disk.truncate(32 << 20)
         partition(disk, 0, 6, 63, 65473)
     run("mformat", "-i", IMAGE, "-H", "63", "-h", "16", "-s", "63", "-T", "65473", "::")
     run("mcopy", "-si", IMAGE, "FPROT", "::")
     run("mmd", "-i", IMAGE, "::TEST")
+    # Verify archive depth using a harmless DOS utility inside nine ZIP files.
+    data = run("mtype", "-i", "boot.img", "::DRIVES.COM")
+    for level in range(9):
+        with zipfile.ZipFile("NEST.ZIP", "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("A.ZIP" if level else "DEMO.COM", data)
+        data = pathlib.Path("NEST.ZIP").read_bytes()
+    run("mcopy", "-i", IMAGE, "NEST.ZIP", "::TEST/")
     shutil.copyfile("disk.img", "blank.img")
 
 
@@ -162,7 +170,10 @@ def check_menu(mode, scan_keys="s c a n ret"):
         wait("3  CompactFlash via SystemSoft", "4  CompactFlash via CFATA", "5  IDE CD-ROM")
 
 
-def check(cp, layout, names):
+def check(cp, layout, names, args="C"):
+    start = pathlib.Path("START.BAT").read_bytes()
+    pathlib.Path("AUTOEXEC.BAT").write_bytes(start.replace(b"{args}", args.encode()))
+    run("mcopy", "-oi", "boot.img", "AUTOEXEC.BAT", "::")
     pages = (ROOT / "pages.txt").read_text().splitlines()
     index = next(i for i, row in enumerate(pages)
                  if row.startswith(f"{cp} ") and f" {layout} " in row)
@@ -208,6 +219,19 @@ def check(cp, layout, names):
     assert f"current codepage is {cp}." in read("PAGE")
     listing, report = read("DIR"), read("LOG")
     assert "error on scanning" not in report.lower(), report
+    assert "Action: Report only" in report
+    switches = next(line for line in report.splitlines() if line.startswith("Switches:")).split()
+    assert "/PACKED" in switches and "/OLD" in switches
+    quick = "/QUICK" in args.upper()
+    extra = "/EXTRA" in args.upper()
+    assert ("Files: Attempt to identify files" if quick else 'Files: "Dumb" scan of all files') in report
+    for option in ("/AI", "/COLLECT"):
+        assert (option in switches) == extra
+    if extra:
+        assert "->DEMO.COM" in report
+    else:
+        limit = next(line for line in report.splitlines() if "maximum archive level exceeded" in line)
+        assert limit.count("->A.ZIP") == (1 if quick else 5), limit
     for name in names:
         assert name in listing, listing
         alias = run("mshortname", "-i", IMAGE, "::TEST/" + name).decode(f"cp{cp}").strip().split("/")[-1]
@@ -224,7 +248,7 @@ if __name__ == "__main__":
         prepare()
         check(866, "RU", ["ЗВУКИ.WAV", "ЁЖИК.EXE", "Длинное русское имя.wav", "ЯРЛЫК.LNK"])
         check(855, "RU", ["ЗВУКИ.WAV", "Русский текст.txt"])
-        check(437, "US", ["SAMPLE.EXE", "Long name.txt"])
-        check(737, "GK", ["ΔΟΚΙΜΗ.TXT"])
+        check(437, "US", ["SAMPLE.EXE", "Long name.txt"], "C /quick")
+        check(737, "GK", ["ΔΟΚΙΜΗ.TXT"], "/ExTrA")
         check(850, "GR", ["GRÜN.TXT", "Schöne Grüße.txt"])
         check(852, "PL", ["ŁÓDŹ.TXT", "Zażółć gęślą.txt"])
