@@ -38,15 +38,11 @@ the archive bit and a fallback boot sector label marked with `*`.
 
 ## CFATA updates
 
-The Sync CFATA workflow checks the latest stable [DosPcmciaCF release](https://github.com/andre487/DosPcmciaCF/releases)
-daily at 05:23 UTC and on manual runs from `main`. It verifies the SHA-256
-checksum and prepares a `sync-cfata/vX.Y.Z` branch only when the driver changes.
-The update replaces `dist/CFATA.SYS` and its copy inside `dist/BASE.IMG` and
-refreshes both checksums. Existing update branches are left untouched.
-Open the PR using the compare link in the workflow summary.
-
-To update locally, download both release assets into one directory and run
-`./sync-cfata.sh /path/to/assets`, then `./build.sh --check`.
+Run `./sync-cfata.sh` with GitHub CLI (`gh`) to download the latest stable
+[DosPcmciaCF release](https://github.com/andre487/DosPcmciaCF/releases).
+The script verifies SHA-256 and updates only `dist/CFATA.SYS` and
+`dist/CFATA.SYS.sha256`. Rebuild the boot image manually as described above,
+copy `build/BASE.IMG` and its checksum to `dist/`, then run `./build.sh --check`.
 
 ## Limitations
 
