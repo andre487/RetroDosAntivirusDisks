@@ -37,7 +37,7 @@ function prepare() {
 }
 
 // Add an extended partition with one logical FAT32 volume after C:.
-function withLogicalDrive(primary, rootLabel) {
+function withLogicalDrive(primary, cp) {
     const start = primary.length / 512;
     const sectors = 131072;
     const disk = Buffer.alloc(primary.length + sectors * 512);
@@ -58,10 +58,14 @@ function withLogicalDrive(primary, rootLabel) {
     const fat = result.subarray(offset);
     const root = (fat.readUInt16LE(14) + fat[16] * fat.readUInt32LE(36)) * 512;
     assert.equal(fat[root + 11], 8);
-    if (rootLabel) {
+    const label = execFileSync("iconv", ["-f", "UTF-8", "-t", "CP" + (cp === 437 ? 866 : cp)],
+        { input: (cp === 737 ? "ΔΟΚΙΜΗ" : "РЕЗЕРВ $ДОС").padEnd(11) });
+    assert.equal(label.length, 11);
+    if (cp !== 855) {
         fat[root + 11] |= 0x20;
-        fat.write("ROOT LABEL ", root, "ascii");
+        label.copy(fat, root);
     } else {
+        label.copy(fat, 71);
         fat[root] = 0; // Only the boot sector retains the label.
     }
     return result;
@@ -129,7 +133,7 @@ async function check(cp, layout, names) {
     if (cp === 866) run("mlabel", "-i", image, "::RUSSIAN DOS");
     for (const name of names) run("mcopy", "-i", image, "FPROT/316F.NEW", "::TEST/" + name);
     let disk = fs.readFileSync(tmp + "/disk.img");
-    if (layout === "RU") disk = withLogicalDrive(disk, cp === 866);
+    if ([866, 855, 437, 737].includes(cp)) disk = withLogicalDrive(disk, cp);
     const { vm, key, wait } = boot(tmp + "/boot.img", disk);
     try {
         await wait("Local C");
@@ -155,8 +159,11 @@ async function check(cp, layout, names) {
     assert.match(drives, /A: +DUALSCAN +1424 KiB/);
     assert.match(drives, /B: +(Not ready|Floppy alias)/);
     assert.match(drives, cp === 866 ? /C: +RUSSIAN DOS +31 MiB/ : /C: +- +31 MiB/);
-    if (cp === 866) assert.match(drives, /D: +ROOT LABEL +62 MiB/);
-    if (cp === 855) assert.match(drives, /D: +LOGICAL\* +62 MiB/);
+    if (cp === 737) assert.match(drives, /D: +ΔΟΚΙΜΗ +62 MiB/);
+    if (cp === 866) assert.match(drives, /D: +РЕЗЕРВ \$ДОС +62 MiB/);
+    if (cp === 855) assert.match(drives, /D: +РЕЗЕРВ \$ДОС\* +62 MiB/);
+    // Reading CP866 bytes under CP437 must still print the complete row.
+    if (cp === 437) assert.match(drives, /D: +.{7}\$.{3} +62 MiB/);
     assert.ok(decode(run("mtype", "-i", image, "::PAGE.TXT")).includes("current codepage is " + cp + "."));
     const listing = decode(run("mtype", "-i", image, "::DIR.TXT"));
     const report = decode(run("mtype", "-i", image, "::LOG.TXT"));
@@ -175,6 +182,7 @@ try {
     await check(866, "RU", ["ЗВУКИ.WAV", "ЁЖИК.EXE", "Длинное русское имя.wav", "ЯРЛЫК.LNK"]);
     await check(855, "RU", ["ЗВУКИ.WAV", "Русский текст.txt"]);
     await check(437, "US", ["SAMPLE.EXE", "Long name.txt"]);
+    await check(737, "GK", ["ΔΟΚΙΜΗ.TXT"]);
     await check(850, "GR", ["GRÜN.TXT", "Schöne Grüße.txt"]);
     await check(852, "PL", ["ŁÓDŹ.TXT", "Zażółć gęślą.txt"]);
 } finally {
