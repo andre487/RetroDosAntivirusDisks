@@ -83,7 +83,7 @@ def logical_drive(cp):
 @contextlib.contextmanager
 def boot(disk=False):
     args = ["qemu-system-i386", "-display", "none", "-qmp", "stdio", "-boot", "a",
-            "-m", "32", "-drive", f"file={'boot.img' if disk else BASE},if=floppy,format=raw,snapshot=on"]
+            "-m", "32", "-drive", f"file={'boot.img' if disk else BASE},if=floppy,id=fda,format=raw,readonly=on"]
     if disk:
         args.extend(["-drive", "file=disk.img,format=raw,if=ide"])
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as vm:
@@ -113,13 +113,13 @@ def boot(disk=False):
         try:
             assert "QMP" in json.loads(vm.stdout.readline())
             command("qmp_capabilities")
-            yield key, wait
+            yield key, wait, command
         finally:
             command("quit")
 
 
 def check_menu(mode):
-    with boot() as (key, wait):
+    with boot() as (key, wait, command):
         wait("3 - CompactFlash via SystemSoft", "4 - CompactFlash via CFATA", "5 - IDE CD-ROM")
         key(str(mode))
         if mode == 4:
@@ -130,6 +130,17 @@ def check_menu(mode):
             key("up")
             wait("Crimean Tatar with Hryvnia")
         key("ret")
+        if mode == 2:
+            for name in ("DATA1", "DATA2", "DATA3", "BASE"):
+                wait(f"Insert {name} in A:")
+                command("blockdev-change-medium", device="fda", format="raw",
+                        filename=str(BASE.with_name(name + ".IMG")))
+                key("ret")
+            screen = wait("Type SCAN to start.", "A:\\>")
+            assert "Checking F-PROT" not in screen
+            key("s c a n ret")
+            wait("Checking F-PROT 3.16f and definitions on X:", "CRC32 OK")
+            return
         tip = {3: "CARDINFO /V", 4: "UR on CP30033 types Crimean Tatar", 5: "DIR R:\\FPROT"}
         wait(tip[mode], "command history")
         if mode != 4:
@@ -158,7 +169,7 @@ def check(cp, layout, names):
         run("mcopy", "-i", IMAGE, "FPROT/316F.NEW", "::TEST/" + name)
     if cp in (866, 855, 437, 737):
         logical_drive(cp)
-    with boot(disk=True) as (key, wait):
+    with boot(disk=True) as (key, wait, _):
         wait("Local C")
         key("ret")
         wait("Code page   Character set", "For Russian Windows 95/98 choose option 1 (CP866).",
@@ -198,7 +209,7 @@ def check(cp, layout, names):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)
-        for mode in (3, 4, 5):
+        for mode in (2, 3, 4, 5):
             check_menu(mode)
         prepare()
         check(866, "RU", ["ЗВУКИ.WAV", "ЁЖИК.EXE", "Длинное русское имя.wav", "ЯРЛЫК.LNK"])

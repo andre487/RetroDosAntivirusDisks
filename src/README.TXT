@@ -8,7 +8,7 @@ Run SCAN from A: with BASE inserted. The letter selects the source
 of F-PROT. The scanner checks all accessible hard disks.
 
 1  Local disk                   SCAN or SCAN C
-2  RAM disk                     Automatic. SCAN to repeat.
+2  RAM disk                     SCAN
 3  CompactFlash via SystemSoft   SCAN E if the card is E
 4  CompactFlash via CFATA        SCAN E if CFATA reports E
 5  IDE CD-ROM                   Check DIR R:\FPROT, then SCAN R

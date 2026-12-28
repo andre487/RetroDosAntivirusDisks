@@ -18,7 +18,7 @@ A clean report cannot rule out infection.
 | Boot mode | Preparation | Command |
 | --- | --- | --- |
 | 1. Local disk | Copy the contents of `F-PROT` from [FPROTCF.ZIP](dist/FPROTCF.ZIP) to `C:\FPROT` | `SCAN C` or `SCAN` |
-| 2. RAM disk | Write [DATA1](dist/DATA1.IMG), [DATA2](dist/DATA2.IMG) and [DATA3](dist/DATA3.IMG) to separate floppies. Insert each when prompted, then reinsert BASE. Leave X: free. 16 MB RAM recommended. | Automatic, `SCAN` to repeat |
+| 2. RAM disk | Write [DATA1](dist/DATA1.IMG), [DATA2](dist/DATA2.IMG) and [DATA3](dist/DATA3.IMG) to separate floppies. Insert each when prompted, then reinsert BASE. Leave X: free. 16 MB RAM recommended. | `SCAN` |
 | 3. CompactFlash via SystemSoft | Prepare the card as described below. Legacy drivers may hang. | `SCAN E` if assigned E |
 | 4. CompactFlash via [CFATA](https://github.com/andre487/DosPcmciaCF) | Same card, read-only access. Use the letter reported by CFATA. | `SCAN E` if assigned E |
 | 5. IDE CD-ROM | [Build](BUILD.md) and burn `FPROT.ISO` and check `DIR R:\FPROT` | `SCAN R` |

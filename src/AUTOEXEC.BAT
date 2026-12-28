@@ -43,6 +43,6 @@ echo Only if the CF is E, check DIR E:\F-PROT and run SCAN E.
 goto help
 :ram
 if not "%RAMOK%"=="1" echo RAM loading failed or cancelled. Reboot to retry.
-if "%RAMOK%"=="1" call A:\SCAN.BAT
+if "%RAMOK%"=="1" echo F-PROT loaded on drive X: Type SCAN to start.
 :help
 echo SCAN /? for help. README for instructions. Up/Down for command history.
