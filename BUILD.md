@@ -31,8 +31,8 @@ images in `build/`. Run `./floppies.sh --check` to verify the images in `dist/`.
 The loader uses FreeDOS HimemX, RDISK and the public domain
 [LZMA decoder from 7-Zip](https://github.com/ip7z/7zip/tree/25.01/C).
 
-`./tests/run.sh` uses Node.js, npm and curl to boot the disk in v86 and check
-the boot menu, `SCAN /?`, disk help and F-PROT reports. It checks `DRIVES`
+`./tests/run.sh` uses Python 3.9+ and QEMU (`qemu-system-i386`) to boot the disk and check
+the boot menu, command history, `SCAN /?`, disk help and F-PROT reports. It checks `DRIVES`
 on primary FAT16 and logical FAT32 volumes, including a root label with
 the archive bit and a fallback boot sector label marked with `*`.
 

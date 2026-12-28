@@ -3,7 +3,6 @@ set PATH=A:\
 A:\DISPLAY.EXE CON=(EGA,437,1)
 A:\NLSFUNC.EXE A:\COUNTRY.SYS
 call A:\PAGES.BAT
-doskey
 if not "%CONFIG%"=="2" goto devices
 set RAMOK=
 A:\RAMLOAD.COM /P

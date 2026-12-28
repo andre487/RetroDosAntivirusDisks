@@ -12,13 +12,10 @@ jobs:
     container: gcc:16
     steps:
       - uses: actions/checkout@v6
-      - run: apt-get update && apt-get install -y mtools unzip xz-utils curl
+      - run: apt-get update && apt-get install -y --no-install-recommends mtools unzip xz-utils python3 qemu-system-x86
       - run: bash -n verify-fprot.sh
       - run: ./build.sh --check
       - run: ./floppies.sh --check
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
       - run: ./tests/run.sh
         env:
           LC_ALL: C.UTF-8
