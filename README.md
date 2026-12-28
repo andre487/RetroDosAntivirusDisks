@@ -22,10 +22,16 @@ without automatic repair or deletion.
    **Alt + left Shift** for Latin. Match the code page to the disk's short
    DOS names. The choice affects display and input and leaves stored names intact.
 
-Run `DRIVES` to list assigned letters. B: can be an alias on single-floppy
+For Russian Windows 95/98 choose **1 (CP866)** in the keyboard menu.
+CP855 maps the same bytes to different letters. If F-PROT reports
+`Error on scanning`, reboot with the matching page and rescan.
+Treat affected files as unchecked.
+
+`DRIVES` lists assigned letters, volume labels and capacity in KiB or MiB.
+A dash means no label. `Not ready` indicates an inaccessible volume. B: can be an alias on single-floppy
 systems. Check the volume with `DIR` before scanning. It shows long names
 on FAT and Joliet CDs. Press Esc instead of Enter at code page selection
-to use 8.3 names. CP808, 848, 849, 872, 1125, 1131 and 30033 use 8.3
+to use 8.3 names. Entries marked `[8.3]` use short names
 automatically. Long filename support in F-PROT itself is unverified.
 
 | F-PROT source | Boot option | Command |
@@ -82,6 +88,9 @@ then burn `build/FPROT.ISO` as an image.
 images in `build/`. Run `./floppies.sh --check` to verify the images in `dist/`.
 The loader uses FreeDOS HimemX, RDISK and the public domain
 [LZMA decoder from 7-Zip](https://github.com/ip7z/7zip/tree/25.01/C).
+
+`./tests/run.sh` uses Node.js, npm and curl to boot the disk in v86 and check
+`DRIVES`, `DIR` and F-PROT reports on temporary FAT16 volumes.
 
 ## Limitations
 

@@ -2,10 +2,12 @@ BASE.IMG - Offline antivirus check for Windows 95 and 98
 FreeDOS | F-PROT 3.16f | June 2006 definitions
 
 Choose a boot mode and a code page / keyboard with Up, Down and Enter.
+For Russian Windows 95/98 use option 1 (CP866) in the keyboard menu.
+A wrong code page can cause Error on scanning. Reboot and rescan.
 Default: CP866, Latin input. Alt+Right Shift selects Russian.
 Alt+Left Shift returns to Latin. Choosing
 a page changes display and input without converting names on disk.
-DRIVES lists assigned letters, including floppy aliases.
+DRIVES lists letters, volume labels and sizes. A dash means no label.
 DIR shows long names on FAT and Joliet CDs where supported.
 Press Esc instead of Enter at code page selection for 8.3 names.
 Pages without a Unicode table use 8.3 automatically.

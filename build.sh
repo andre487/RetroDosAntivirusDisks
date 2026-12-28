@@ -12,7 +12,7 @@ if [[ $base == --check ]]; then
     unzip -q dist/FPROTCF.ZIP -d "$work/cf"
     test -f "$work/cf/F-PROTFN" && test ! -s "$work/cf/F-PROTFN" || exit 1
     (cd "$work/cf/F-PROT" && sha256sum -c -) < f-prot.sha256
-    test "$(head -1 pages.txt)" = "866 7 EGA3 RU 2 Russian"
+    test "$(head -1 pages.txt)" = "866 7 EGA3 RU 2 Russian (Windows 95/98)"
     test "$(sed -n 2p pages.txt)" = "437 1 EGA US 0 US English"
     tail -n +3 pages.txt | LC_ALL=C sort -c -k6 -k1,1n
     img=dist/BASE.IMG
@@ -41,11 +41,12 @@ unzip -ojq vendor/keyb_lay.zip "BIN/KEY*.SYS" -d "$work/files"
 unzip -ojq vendor/nlsfunc.zip BIN/NLSFUNC.EXE -d "$work/files"
 unzip -p vendor/shsucdx.zip BIN/shsucdx.com > "$work/files/SHSUCDX.COM"
 unzip -p vendor/doslfn.zip BIN/doslfn.com > "$work/files/DOSLFN.COM"
-for cp in 437 737 850 852 855 857 858 860 862 863 864 865 866 869; do
+lfn_pages=(437 737 850 852 855 857 858 860 862 863 864 865 866 869)
+for cp in "${lfn_pages[@]}"; do
     unzip -p vendor/doslfn.zip "BIN/cp${cp}uni.tbl" > "$work/files/CP${cp}UNI.TBL"
 done
 cp vendor/nlsfunc.zip "$work/files/NLSFUNC.ZIP"
-awk -v rows="$work/files/ROWS.INC" -f pages.awk pages.txt | sed 's/$/\r/' > "$work/files/PAGES.BAT"
+awk -v lfn=" ${lfn_pages[*]} " -v rows="$work/files/ROWS.INC" -f pages.awk pages.txt | sed 's/$/\r/' > "$work/files/PAGES.BAT"
 unzip -p vendor/himemx.zip BIN/HimemX.exe > "$work/files/HIMEMX.EXE"
 unzip -p vendor/rdisk.zip BIN/RDISK.COM > "$work/files/RDISK.COM"
 # Freestanding build: no libc errno values or buffer-copy API used.

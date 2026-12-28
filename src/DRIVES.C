@@ -1,15 +1,89 @@
 #include "DOS.H"
 
-void _start(void)
+#define ADDR(p) ((word)(unsigned)(p))
+
+// Return Fail on an empty drive. DOS restores INT 24h on program exit.
+__attribute__((naked)) static void fail(void)
 {
-    static char label[] = "A: $";
-    for (int drive = 1; drive <= 26; drive++) {
-        // Query assignment without reading removable media.
-        if (dos(0x4409, drive, 0, 0) >= 0) {
-            label[0] = 'A' + drive - 1;
-            print(label);
+    __asm__("mov $3, %al; iretw");
+}
+
+static unsigned capacity(int drive)
+{
+    static char root[] = "A:\\";
+    static struct {
+        word size, version;
+        unsigned sectors, bytes, available, clusters, rest[6];
+    } space;
+    root[0] = 'A' + drive - 1;
+    space.size = 0;
+    word ax = 0x7303, cx = sizeof space, dx = ADDR(root), bx;
+    unsigned char error;
+    __asm__ volatile ("int $0x21" : "+a"(ax), "+c"(cx), "+d"(dx), "=@ccc"(error)
+                      : "D"(ADDR(&space)) : "memory");
+    if (!error && space.size >= 20)
+        return ((unsigned long long)space.clusters * space.sectors * space.bytes) >> 10;
+
+    // Legacy block devices and CD-ROM redirectors may only implement AH=36h.
+    ax = 0x3600;
+    dx = drive;
+    __asm__ volatile ("int $0x21" : "+a"(ax), "=b"(bx), "=c"(cx), "+d"(dx)
+                      : : "cc", "memory");
+    if (ax == 0xffff) return 0;
+    return ((unsigned long long)ax * cx * dx) >> 10;
+}
+
+static void label(int drive)
+{
+    static unsigned char dta[43];
+    static char pattern[] = "A:\\*.*";
+    pattern[0] = 'A' + drive - 1;
+    dos(0x1a00, 0, 0, ADDR(dta));
+    char field[] = "             ";
+    int n = 0;
+    if (dos(0x4e00, 0, 8, ADDR(pattern)) >= 0 && dta[21] == 8) {
+        // FindFirst formats a volume label as 8.3 and trims padding before the dot.
+        for (int i = 0; i < 12 && dta[30+i]; i++) {
+            if (dta[30+i] == '.') n = 8;
+            else if (n < 11) field[n++] = dta[30+i];
         }
     }
-    print("\r\n$");
+    if (!n) field[0] = '-';
+    dos(0x4000, 1, sizeof field - 1, ADDR(field));
+}
+
+void _start(void)
+{
+    dos(0x2524, 0, 0, ADDR(fail));
+    print("Drive  Label           Capacity\r\n$");
+    for (int drive = 1; drive <= 26; drive++) {
+        if (dos(0x4409, drive, 0, 0) < 0) continue;
+        static char prefix[] = "A:     $";
+        prefix[0] = 'A' + drive - 1;
+        print(prefix);
+        if (drive <= 2) {
+            int active = dos(0x440e, drive, 0, 0) & 255;
+            if (active > 0 && active <= 2 && active != drive) {
+                print("Floppy alias\r\n$");
+                continue;
+            }
+        }
+        unsigned size = capacity(drive);
+        if (!size) {
+            print("Not ready\r\n$");
+            continue;
+        }
+        label(drive);
+        int mib = size >= 10240;
+        if (mib) size >>= 10;
+        char digits[] = "          $";
+        int i = 10;
+        do {
+            digits[--i] = '0' + size % 10;
+            size /= 10;
+        } while (size);
+        print(digits);
+        print(mib ? " MiB\r\n$" : " KiB\r\n$");
+    }
     finish(0);
 }

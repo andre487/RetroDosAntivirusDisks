@@ -30,7 +30,7 @@ echo Long names unavailable. Using 8.3 names.
 :tips
 set SHORT=
 set AVCP=
-echo DRIVES lists assigned drive letters.
+echo DRIVES lists drive letters, volume labels and sizes.
 echo FreeDOS - F-PROT 3.16f (June 2006) - report only
 if "%CONFIG%"=="2" goto ram
 if "%CONFIG%"=="1" echo Local mode. Use SCAN C or SCAN.

@@ -10,9 +10,11 @@ BEGIN {
 {
     cp=$1; country=$2; font=$3; kb=$4; lib=$5
     sub(/^([^ ]+ ){5}/, "")
+    if (!index(lfn, " " cp " ")) $0 = $0 " [8.3]"
     if (length > 40 || NR > 126 || lib > 4) exit 1
     printf "{%d, \"\\r%2d  CP%-5s  %-40s       $\"},\n", country, NR, cp, $0 > rows
     setup[NR] = ":p" NR "\nset AVCP=" cp "\nA:\\MODE.COM CON CP PREP=((" cp ") A:\\" font ".CPX)\nCHCP " cp "\nA:\\MODE.COM CON CP SELECT=" cp
+    if (kb=="RU" && cp!=866) setup[NR] = setup[NR] "\necho Russian Windows 95/98 normally uses CP866. Select the first entry for it."
     if (kb=="RU") setup[NR] = setup[NR] "\necho Latin input. Alt+Right Shift for Russian, Alt+Left Shift for Latin."
     if (lib) {
         setup[NR] = setup[NR] "\nA:\\KEYB.EXE " kb "," cp ",A:\\" file[lib] ".SYS" (kb=="AR" ? " /ID:470" : "") "\nif errorlevel 1 goto failed"
